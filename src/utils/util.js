@@ -30,12 +30,10 @@ const util = {
   },
 
   /**
-   * 移除购物车Tabbar的数字
+   * 移除购物车 Tabbar 的数字（当前 tabBar 仅 2 项，无 index 3，不调用避免 tabbar item not found）
    */
   removeTabBadge: () => {
-    uni.removeTabBarBadge({
-      index: 3
-    })
+    // 当前无对应 tab，不调用 uni.removeTabBarBadge({ index: 3 })
   },
   /**
    * 获取链接上的参数

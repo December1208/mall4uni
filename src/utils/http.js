@@ -119,18 +119,14 @@ const http = {
       data: {}
     })
       .then(({ data }) => {
-        if (data > 0) {
-          uni.setTabBarBadge({
-            index: 2,
-            text: data + ''
-          })
-          getApp().globalData.totalCartCount = data
-        } else {
-          uni.removeTabBarBadge({
-            index: 2
-          })
-          getApp().globalData.totalCartCount = 0
-        }
+        getApp().globalData.totalCartCount = data
+        // 当前 tabBar 仅保留首页和我（2 项），无购物车（index 2），不设置角标，避免 tabbar item not found
+        // 若恢复购物车 tab，可取消下面注释
+        // if (data > 0) {
+        //   uni.setTabBarBadge({ index: 2, text: data + '' })
+        // } else {
+        //   uni.removeTabBarBadge({ index: 2 })
+        // }
       })
   },
   onRequestFail: (params, responseData) => {
