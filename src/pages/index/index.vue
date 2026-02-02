@@ -1,115 +1,108 @@
 <template>
   <view class="container">
-    <view class="bg-sear">
-      <view class="scrolltop">
-        <view
-          class="section"
-          @tap="toSearchPage"
-        >
-          <image
-            src="@/static/images/icon/search.png"
-            class="search-img"
-          />
-          <text class="placeholder">
-            搜索
-          </text>
-        </view>
-      </view>
-    </view>
-
     <view class="content">
-      <!-- swiper -->
-      <swiper
-        :autoplay="autoplay"
-        :indicator-color="indicatorColor"
-        :interval="interval"
-        :duration="duration"
-        :indicator-active-color="indicatorActiveColor + ' '"
-        :circular="true"
-        class="pic-swiper"
-        indicator-dots
-        previous-margin="20rpx"
-        next-margin="20rpx"
-      >
-        <block
-          v-for="(item, index) in indexImgs"
-          :key="index"
-        >
-          <swiper-item class="banner-item">
-            <view class="img-box">
-              <image
-                :src="item.imgUrl"
-                :data-prodid="item.relation"
-                class="banner"
-                @tap="toProdPage"
-              />
-            </view>
-          </swiper-item>
-        </block>
-      </swiper>
-      <!-- end swiper -->
+      <!-- 大横幅区 -->
+      <view class="hero-banner">
+        <image
+          src="@/static/mumu.png"
+          class="hero-image"
+          mode="aspectFill"
+        />
+        
+      </view>
 
-      <view class="cat-item">
-        <view
-          class="item"
-          data-sts="1"
-          @tap="toClassifyPage"
-        >
-          <image src="@/static/images/icon/newProd.png" />
-          <text>新品推荐</text>
-        </view>
-        <view
-          class="item"
-          data-sts="1"
-          @tap="toClassifyPage"
-        >
-          <image src="@/static/images/icon/timePrice.png" />
-          <text>限时特惠</text>
-        </view>
-        <view
-          class="item"
-          data-sts="3"
-          @tap="toClassifyPage"
-        >
-          <image src="@/static/images/icon/neweveryday.png" />
-          <text>每日疯抢</text>
-        </view>
-        <view
-          class="item"
-          @tap="toCouponCenter"
-        >
-          <image src="@/static/images/icon/newprods.png" />
-          <text>领优惠券</text>
+      <!-- 公告栏：内容自右向左滚动，不点击进入详情 -->
+      <view class="announcement-bar">
+        <image
+          src="/static/images/icon/notify.png"
+          class="announcement-icon"
+          mode="aspectFit"
+        />
+        <text class="announcement-label">公告</text>
+        <view class="announcement-content">
+          <view class="announcement-marquee">
+            <text class="announcement-text">{{ (news && news.length > 0) ? news[0].title : '下单后请联系客服！' }}</text>
+          </view>
         </view>
       </view>
 
-      <!-- 消息播放 -->
+      <!-- 商品列表 -->
       <view
-        v-if="news && news.length"
-        class="message-play"
-        @tap="onNewsPage"
+        v-if="taglist && taglist.length"
+        class="product-section"
       >
-        <image
-          src="@/static/images/icon/horn.png"
-          class="hornpng"
-        />
-        <swiper
-          :vertical="true"
-          :autoplay="true"
-          :circular="true"
-          duration="1000"
-          class="swiper-cont"
-        >
-          <block
-            v-for="(item, index) in news"
-            :key="index"
+        <view class="section-header">
+          <text class="section-title">商品列表</text>
+          <view
+            class="more-link"
+            @tap="toClassifyPage"
           >
-            <swiper-item class="items">
-              {{ item.title }}
-            </swiper-item>
+            <text>更多</text>
+            <text class="arrow-right">></text>
+          </view>
+        </view>
+        <view class="product-grid">
+          <block
+            v-for="(tag, tagIndex) in taglist"
+            :key="tagIndex"
+          >
+            <block
+              v-for="(prod, prodIndex) in tag.prods"
+              :key="prodIndex"
+            >
+              <view
+                class="product-card"
+                :data-prodid="prod.prodId"
+                @tap="toProdPage"
+              >
+                <view class="product-image-wrapper">
+                  <img-show
+                    :src="prod.pic"
+                    :class-list="['product-image']"
+                  />
+                  <view
+                    v-if="prod.tagNames || prod.brief"
+                    class="product-tags"
+                  >
+                    <text
+                      v-if="prod.tagNames"
+                      v-for="(tagName, tagNameIndex) in prod.tagNames.split(',')"
+                      :key="tagNameIndex"
+                      class="product-tag"
+                    >
+                      {{ tagName }}
+                    </text>
+                    <text
+                      v-else-if="prod.brief"
+                      class="product-tag"
+                    >
+                      {{ prod.brief }}
+                    </text>
+                  </view>
+                </view>
+                <view class="product-info">
+                  <view class="product-name">{{ prod.prodName }}</view>
+                  <view class="product-footer">
+                    <view class="product-price">
+                      <text class="price-symbol">¥</text>
+                      <text class="price-integer">{{ wxs.parsePrice(prod.price)[0] }}</text>
+                      <text class="price-decimal">.{{ wxs.parsePrice(prod.price)[1] }}</text>
+                    </view>
+                    <view
+                      class="cart-btn"
+                      @tap.stop="addToCart(prod)"
+                    >
+                      <image
+                        src="@/static/images/tabbar/basket-sel.png"
+                        class="cart-icon"
+                      />
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </block>
           </block>
-        </swiper>
-        <text class="arrow" />
+        </view>
       </view>
     </view>
 
@@ -343,7 +336,6 @@ onPullDownRefresh(() => {
 
 const getAllData = () => {
   http.getCartCount()// 重新计算购物车总数量
-  getIndexImgs()
   getNoticeList()
   getTag()
 }
@@ -416,12 +408,19 @@ const toSearchPage = () => {
  * @param e
  */
 const toClassifyPage = (e) => {
-  let url = '/pages/prod-classify/prod-classify?sts=' + e.currentTarget.dataset.sts
-  const id = e.currentTarget.dataset.id
-  const title = e.currentTarget.dataset.title
-
-  if (id) {
-    url += '&tagid=' + id + '&title=' + title
+  let url = '/pages/prod-classify/prod-classify?sts=0'
+  if (e && e.currentTarget) {
+    const sts = e.currentTarget.dataset.sts
+    const id = e.currentTarget.dataset.id
+    const title = e.currentTarget.dataset.title
+    
+    if (sts) {
+      url = '/pages/prod-classify/prod-classify?sts=' + sts
+    }
+    
+    if (id) {
+      url += '&tagid=' + id + '&title=' + (title || '')
+    }
   }
 
   uni.navigateTo({
@@ -435,21 +434,6 @@ const onNewsPage = () => {
   uni.navigateTo({
     url: '/pages/recent-news/recent-news'
   })
-}
-
-/**
- * 加载轮播图
- */
-const getIndexImgs = () => {
-  http.request({
-    url: '/indexImgs',
-    method: 'GET',
-    data: {}
-  })
-    .then(({ data }) => {
-      indexImgs.value = data
-      seq.value = data
-    })
 }
 
 const getNoticeList = () => {
@@ -476,8 +460,6 @@ const getTag = () => {
     .then(({ data }) => {
       taglist.value = data
       for (let i = 0; i < data.length; i++) {
-        updata.value = false
-        updata.value = true
         getTagProd(data[i].id, i)
       }
     })
@@ -489,14 +471,12 @@ const getTagProd = (id, index) => {
     method: 'GET',
     data: {
       tagId: id,
-      size: 6
+      size: 20
     }
   })
     .then(({ data }) => {
-      updata.value = false
-      updata.value = true
       const taglistParam = taglist.value
-      taglistParam[index].prods = data.records
+      taglistParam[index].prods = data.records || []
       taglist.value = taglistParam
     })
 }

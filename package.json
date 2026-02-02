@@ -3,15 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
     "dev:h5": "uni",
     "dev:h5-test": "uni --mode testing",
     "dev:mp-weixin": "uni -p mp-weixin",
     "build:app-android": "uni build -p app-android",
     "build:app-ios": "uni build -p app-ios",
-    "build:h5": "uni build",
+    "build:h5": "uni build --mode production",
     "build:h5-test": "uni build --outDir=./dist/test/h5 --mode testing",
-    "build:mp-weixin": "uni build -p mp-weixin",
+    "build:mp-weixin": "uni build -p mp-weixin --mode production",
     "lint": "eslint --ext .js,.vue src",
     "lint:fix": "eslint --fix --ext .js --ext .jsx --ext .vue src",
     "lint:staged": "lint-staged"
