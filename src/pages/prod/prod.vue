@@ -96,7 +96,8 @@
         <image src="@/static/images/tabbar/homepage.png" />
         首页
       </view>
-      <view
+      <!-- 购物车按钮 - 已注释，不需要 -->
+      <!-- <view
         class="btn icon"
         @tap="toCartPage"
       >
@@ -108,13 +109,14 @@
         >
           {{ totalCartNum }}
         </view>
-      </view>
-      <view
+      </view> -->
+      <!-- 加入购物车按钮 - 已注释，不需要 -->
+      <!-- <view
         class="btn cart"
         @tap="showSku"
       >
         <text>加入购物车</text>
-      </view>
+      </view> -->
       <view
         class="btn buy"
         @tap="showSku"
@@ -217,12 +219,13 @@
           </view>
         </view>
         <view class="pup-sku-footer">
-          <view
+          <!-- 加入购物车按钮 - 已注释，不需要 -->
+          <!-- <view
             class="btn cart"
             @tap="addToCart"
           >
             加入购物车
-          </view>
+          </view> -->
           <view
             class="btn buy"
             @tap="buyNow"
@@ -258,12 +261,13 @@ onLoad((options) => {
 })
 
 const app = getApp()
-const totalCartNum = ref(0)
+// 购物车数量 - 已注释，不需要购物车功能
+// const totalCartNum = ref(0)
 /**
  * 生命周期函数--监听页面显示
  */
 onShow(() => {
-  totalCartNum.value = app.globalData.totalCartCount
+  // totalCartNum.value = app.globalData.totalCartCount
 })
 
 /**
@@ -513,43 +517,44 @@ const toHomePage = () => {
   })
 }
 
-/**
- * 跳转到购物车
- */
-const toCartPage = () => {
-  uni.switchTab({
-    url: '/pages/basket/basket'
-  })
-}
+// 以下函数已注释，对应功能已隐藏
+// /**
+//  * 跳转到购物车
+//  */
+// const toCartPage = () => {
+//   uni.switchTab({
+//     url: '/pages/basket/basket'
+//   })
+// }
 
 const shopId = 1
-/**
- * 加入购物车
- */
-const addToCart = () => {
-  uni.showLoading({
-    mask: true
-  })
-  http.request({
-    url: '/p/shopCart/changeItem',
-    method: 'POST',
-    data: {
-      basketId: 0,
-      count: prodNum.value,
-      prodId,
-      shopId,
-      skuId: defaultSku.value.skuId
-    }
-  })
-    .then(() => {
-      totalCartNum.value = totalCartNum.value + prodNum.value
-      uni.hideLoading()
-      uni.showToast({
-        title: '加入购物车成功',
-        icon: 'none'
-      })
-    })
-}
+// /**
+//  * 加入购物车
+//  */
+// const addToCart = () => {
+//   uni.showLoading({
+//     mask: true
+//   })
+//   http.request({
+//     url: '/p/shopCart/changeItem',
+//     method: 'POST',
+//     data: {
+//       basketId: 0,
+//       count: prodNum.value,
+//       prodId,
+//       shopId,
+//       skuId: defaultSku.value.skuId
+//     }
+//   })
+//     .then(() => {
+//       totalCartNum.value = totalCartNum.value + prodNum.value
+//       uni.hideLoading()
+//       uni.showToast({
+//         title: '加入购物车成功',
+//         icon: 'none'
+//       })
+//     })
+// }
 
 /**
  * 立即购买

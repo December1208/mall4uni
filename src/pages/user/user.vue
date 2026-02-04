@@ -139,50 +139,11 @@
             我的收藏
           </view>
         </view>
-        <view
-          class="col-item"
-          @tap="handleTips"
-        >
-          <view
-            v-if="loginResult"
-            class="num"
-          >
-            5
-          </view>
-          <view
-            v-else
-            class="num"
-          >
-            --
-          </view>
-          <view class="tit">
-            我的消息
-          </view>
-        </view>
-        <view
-          class="col-item"
-          @tap="handleTips"
-        >
-          <view
-            v-if="loginResult"
-            class="num"
-          >
-            3
-          </view>
-          <view
-            v-else
-            class="num"
-          >
-            --
-          </view>
-          <view class="tit">
-            我的足迹
-          </view>
-        </view>
       </view>
 
       <view class="my-menu">
-        <view
+        <!-- 分销中心 - 已注释，不需要 -->
+        <!-- <view
           class="memu-item"
           @tap="toDistCenter"
         >
@@ -191,8 +152,9 @@
             <text>分销中心</text>
           </view>
           <view class="arrowhead" />
-        </view>
-        <view
+        </view> -->
+        <!-- 领券中心 - 已注释，不需要 -->
+        <!-- <view
           class="memu-item"
           @tap="toCouponCenter"
         >
@@ -201,8 +163,9 @@
             <text>领券中心</text>
           </view>
           <view class="arrowhead" />
-        </view>
-        <view
+        </view> -->
+        <!-- 我的优惠券 - 已注释，不需要 -->
+        <!-- <view
           class="memu-item"
           @tap="toMyCouponPage"
         >
@@ -211,7 +174,7 @@
             <text>我的优惠券</text>
           </view>
           <view class="arrowhead" />
-        </view>
+        </view> -->
         <view
           class="memu-item"
           @tap="toAddressList"
@@ -266,30 +229,32 @@ onShow(() => {
   }
 })
 
-const toDistCenter = () => {
-  uni.showToast({
-    icon: 'none',
-    title: '该功能未开源'
-  })
-}
-const toCouponCenter = () => {
-  uni.showToast({
-    icon: 'none',
-    title: '该功能未开源'
-  })
-}
-const toMyCouponPage = () => {
-  uni.showToast({
-    icon: 'none',
-    title: '该功能未开源'
-  })
-}
-const handleTips = () => {
-  uni.showToast({
-    icon: 'none',
-    title: '该功能未开源'
-  })
-}
+// 以下函数已注释，对应功能已隐藏
+// const toDistCenter = () => {
+//   uni.showToast({
+//     icon: 'none',
+//     title: '该功能未开源'
+//   })
+// }
+// const toCouponCenter = () => {
+//   uni.showToast({
+//     icon: 'none',
+//     title: '该功能未开源'
+//   })
+// }
+// const toMyCouponPage = () => {
+//   uni.showToast({
+//     icon: 'none',
+//     title: '该功能未开源'
+//   })
+// }
+// const handleTips = () => {
+//   uni.showToast({
+//     icon: 'none',
+//     title: '该功能未开源'
+//   })
+// }
+
 const toAddressList = () => {
   uni.navigateTo({
     url: '/pages/delivery-address/delivery-address'
