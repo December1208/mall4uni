@@ -481,7 +481,7 @@ const getTagProd = (id, index) => {
     method: 'GET',
     data: {
       tagId: id,
-      size: 20
+      size: 10
     }
   })
     .then(({ data }) => {
