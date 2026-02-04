@@ -28,7 +28,7 @@
 
       <!-- 商品列表 -->
       <view
-        v-if="taglist && taglist.length"
+        v-if="taglist && taglist.length && taglist[0] && taglist[0].prods && taglist[0].prods.length"
         class="product-section"
       >
         <view class="section-header">
@@ -43,64 +43,59 @@
         </view>
         <view class="product-grid">
           <block
-            v-for="(tag, tagIndex) in taglist"
-            :key="tagIndex"
+            v-for="(prod, prodIndex) in taglist[0].prods"
+            :key="prodIndex"
           >
-            <block
-              v-for="(prod, prodIndex) in tag.prods"
-              :key="prodIndex"
+            <view
+              class="product-card"
+              :data-prodid="prod.prodId"
+              @tap="toProdPage"
             >
-              <view
-                class="product-card"
-                :data-prodid="prod.prodId"
-                @tap="toProdPage"
-              >
-                <view class="product-image-wrapper">
-                  <img-show
-                    :src="prod.pic"
-                    :class-list="['product-image']"
-                  />
-                  <view
-                    v-if="prod.tagNames || prod.brief"
-                    class="product-tags"
+              <view class="product-image-wrapper">
+                <img-show
+                  :src="prod.pic"
+                  :class-list="['product-image']"
+                />
+                <view
+                  v-if="prod.tagNames || prod.brief"
+                  class="product-tags"
+                >
+                  <text
+                    v-if="prod.tagNames"
+                    v-for="(tagName, tagNameIndex) in prod.tagNames.split(',')"
+                    :key="tagNameIndex"
+                    class="product-tag"
                   >
-                    <text
-                      v-if="prod.tagNames"
-                      v-for="(tagName, tagNameIndex) in prod.tagNames.split(',')"
-                      :key="tagNameIndex"
-                      class="product-tag"
-                    >
-                      {{ tagName }}
-                    </text>
-                    <text
-                      v-else-if="prod.brief"
-                      class="product-tag"
-                    >
-                      {{ prod.brief }}
-                    </text>
-                  </view>
+                    {{ tagName }}
+                  </text>
+                  <text
+                    v-else-if="prod.brief"
+                    class="product-tag"
+                  >
+                    {{ prod.brief }}
+                  </text>
                 </view>
-                <view class="product-info">
-                  <view class="product-name">{{ prod.prodName }}</view>
-                  <view class="product-footer">
-                    <view class="product-price">
-                      <text class="price-symbol">¥</text>
-                      <text class="price-integer">{{ wxs.parsePrice(prod.price)[0] }}</text>
-                      <text class="price-decimal">.{{ wxs.parsePrice(prod.price)[1] }}</text>
-                    </view>
-                    <view
-                      class="cart-btn"
-                      @tap.stop="addToCart(prod)"
-                    >
-                      <image
-                        src="@/static/images/tabbar/basket-sel.png"
-                        class="cart-icon"
-                      />
-                    </view>
+              </view>
+              <view class="product-info">
+                <view class="product-name">{{ prod.prodName }}</view>
+                <view class="product-footer">
+                  <view class="product-price">
+                    <text class="price-symbol">¥</text>
+                    <text class="price-integer">{{ wxs.parsePrice(prod.price)[0] }}</text>
+                    <text class="price-decimal">.{{ wxs.parsePrice(prod.price)[1] }}</text>
+                  </view>
+                  <view
+                    class="cart-btn"
+                    @tap.stop="addToCart(prod)"
+                  >
+                    <image
+                      src="@/static/images/tabbar/basket-sel.png"
+                      class="cart-icon"
+                    />
                   </view>
                 </view>
               </view>
-            </block>
+            </view>
           </block>
         </view>
       </view>
@@ -409,6 +404,17 @@ const toSearchPage = () => {
  */
 const toClassifyPage = (e) => {
   let url = '/pages/prod-classify/prod-classify?sts=0'
+  
+  // 如果是从首页"更多"按钮点击，传递第一个tag的id
+  if (taglist.value && taglist.value.length > 0 && taglist.value[0]) {
+    const firstTag = taglist.value[0]
+    url += '&tagid=' + firstTag.id
+    if (firstTag.title) {
+      url += '&title=' + encodeURIComponent(firstTag.title)
+    }
+  }
+  
+  // 如果是从其他地方点击（如updata区域的更多按钮）
   if (e && e.currentTarget) {
     const sts = e.currentTarget.dataset.sts
     const id = e.currentTarget.dataset.id
@@ -449,7 +455,7 @@ const getNoticeList = () => {
 }
 
 /**
- * 加载商品标题分组列表
+ * 加载商品标题分组列表（只加载第一个tag）
  */
 const getTag = () => {
   http.request({
@@ -458,9 +464,13 @@ const getTag = () => {
     data: {}
   })
     .then(({ data }) => {
-      taglist.value = data
-      for (let i = 0; i < data.length; i++) {
-        getTagProd(data[i].id, i)
+      if (data && data.length > 0) {
+        // 只保留第一个tag
+        taglist.value = [data[0]]
+        // 只获取第一个tag的商品
+        getTagProd(data[0].id, 0)
+      } else {
+        taglist.value = []
       }
     })
 }
